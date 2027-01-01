@@ -2,6 +2,7 @@ from time import time, monotonic
 from datetime import datetime
 from sys import executable
 from os import execl as osexecl
+import asyncio
 from asyncio import create_subprocess_exec, gather, run as asyrun
 from uuid import uuid4
 from base64 import b64decode
@@ -275,6 +276,7 @@ async def stop_signals():
         await bot.stop()
 
 
+bot_loop = asyncio.get_event_loop()
 bot_run = bot_loop.run_until_complete
 bot_run(main())
 bot_run(idle())
