@@ -1,64 +1,29 @@
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
+def _auto_style(key, style):
+    if style: return style
+    k = str(key).lower()
+    if any(w in k for w in ("cancel", "close", "stop", "delete", "remove", "abort", "no", "reset", "ban")): return "danger"
+    if any(w in k for w in ("done", "confirm", "yes", "start", "save", "ok", "accept", "leech", "mirror", "download")): return "success"
+    if any(w in k for w in ("stats", "refresh", "next", "prev", "back", "settings", "menu", "help", "status", "page")): return "primary"
+    return None
 
 class ButtonMaker:
     def __init__(self):
-        self.__button = []
-        self.__header_button = []
-        self.__first_body_button = []
-        self.__last_body_button = []
-        self.__footer_button = []
-
-    def ubutton(self, key, link, position=None):
-        if not position:
-            self.__button.append(InlineKeyboardButton(text=key, url=link))
-        elif position == 'header':
-            self.__header_button.append(InlineKeyboardButton(text=key, url=link))
-        elif position == 'f_body':
-            self.__first_body_button.append(InlineKeyboardButton(text=key, url=link))
-        elif position == 'l_body':
-            self.__last_body_button.append(InlineKeyboardButton(text=key, url=link))
-        elif position == 'footer':
-            self.__footer_button.append(InlineKeyboardButton(text=key, url=link))
-
-    def ibutton(self, key, data, position=None):
-        if not position:
-            self.__button.append(InlineKeyboardButton(text=key, callback_data=data))
-        elif position == 'header':
-            self.__header_button.append(InlineKeyboardButton(text=key, callback_data=data))
-        elif position == 'f_body':
-            self.__first_body_button.append(InlineKeyboardButton(text=key, callback_data=data))
-        elif position == 'l_body':
-            self.__last_body_button.append(InlineKeyboardButton(text=key, callback_data=data))
-        elif position == 'footer':
-            self.__footer_button.append(InlineKeyboardButton(text=key, callback_data=data))
-
+        self.__button, self.__header_button, self.__first_body_button, self.__last_body_button, self.__footer_button = [], [], [], [], []
+    def _add(self, btn, position):
+        targets = {None: self.__button, "header": self.__header_button, "f_body": self.__first_body_button, "l_body": self.__last_body_button, "footer": self.__footer_button}
+        if position in targets: targets[position].append(btn)
+    def ubutton(self, key, link, position=None, style=None):
+        s = _auto_style(key, style)
+        self._add(InlineKeyboardButton(text=key, url=link, **({"style": s} if s else {})), position)
+    def ibutton(self, key, data, position=None, style=None):
+        s = _auto_style(key, style)
+        self._add(InlineKeyboardButton(text=key, callback_data=data, **({"style": s} if s else {})), position)
     def build_menu(self, b_cols=1, h_cols=8, fb_cols=2, lb_cols=2, f_cols=8):
-        menu = [self.__button[i:i+b_cols]
-                for i in range(0, len(self.__button), b_cols)]
+        menu = [self.__button[i:i+b_cols] for i in range(0, len(self.__button), b_cols)]
         if self.__header_button:
-            if len(self.__header_button) > h_cols:
-                header_buttons = [self.__header_button[i:i+h_cols]
-                                  for i in range(0, len(self.__header_button), h_cols)]
-                menu = header_buttons + menu
-            else:
-                menu.insert(0, self.__header_button)
-        if self.__first_body_button:
-            if len(self.__first_body_button) > fb_cols:
-                [menu.append(self.__first_body_button[i:i+fb_cols])
-                 for i in range(0, len(self.__first_body_button), fb_cols)]
-            else:
-                menu.append(self.__first_body_button)
-        if self.__last_body_button:
-            if len(self.__last_body_button) > lb_cols:
-                [menu.append(self.__last_body_button[i:i+lb_cols])
-                 for i in range(0, len(self.__last_body_button), lb_cols)]
-            else:
-                menu.append(self.__last_body_button)
-        if self.__footer_button:
-            if len(self.__footer_button) > f_cols:
-                [menu.append(self.__footer_button[i:i+f_cols])
-                 for i in range(0, len(self.__footer_button), f_cols)]
-            else:
-                menu.append(self.__footer_button)
+            menu = ([self.__header_button[i:i+h_cols] for i in range(0, len(self.__header_button), h_cols)] if len(self.__header_button) > h_cols else [self.__header_button]) + menu
+        for btns, cols in [(self.__first_body_button, fb_cols), (self.__last_body_button, lb_cols), (self.__footer_button, f_cols)]:
+            if btns: menu.extend([btns[i:i+cols] for i in range(0, len(btns), cols)] if len(btns) > cols else [btns])
         return InlineKeyboardMarkup(menu)
