@@ -42,8 +42,8 @@ async def stats(client, message):
 @new_task
 async def start(client, message):
     buttons = ButtonMaker()
-    buttons.ubutton(BotTheme('ST_BN1_NAME'), BotTheme('ST_BN1_URL'))
-    buttons.ubutton(BotTheme('ST_BN2_NAME'), BotTheme('ST_BN2_URL'))
+    buttons.ubutton(BotTheme('ST_BN1_NAME'), BotTheme('ST_BN1_URL'), style='primary')
+    buttons.ubutton(BotTheme('ST_BN2_NAME'), BotTheme('ST_BN2_URL'), style='success')
     reply_markup = buttons.build_menu(2)
     if len(message.command) > 1 and message.command[1] == "kpsmlx":
         await deleteMessage(message)
@@ -168,7 +168,7 @@ async def bot_help(client, message):
     buttons.ibutton(BotTheme('USER_BT'), f'kpsmlx {user_id} guide users')
     buttons.ibutton(BotTheme('MICS_BT'), f'kpsmlx {user_id} guide miscs')
     buttons.ibutton(BotTheme('O_S_BT'), f'kpsmlx {user_id} guide admin')
-    buttons.ibutton(BotTheme('CLOSE_BT'), f'kpsmlx {user_id} close')
+    buttons.ibutton(BotTheme('CLOSE_BT'), f'kpsmlx {user_id} close', style='danger')
     await sendMessage(message, BotTheme('HELP_HEADER'), buttons.build_menu(2))
 
 
