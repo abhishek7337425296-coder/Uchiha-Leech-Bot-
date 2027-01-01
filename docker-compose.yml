@@ -2,8 +2,9 @@ version: "3.3"
 services:
   app:
     build: .
-    command: bash start.sh
     restart: on-failure
+    environment:
+      - PORT=80
     ports:
       - "80:80"
       - "8081:8080"
