@@ -1,48 +1,102 @@
-import inspect
+from pyrogram import enums
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-SUPPORTS_STYLE = "style" in inspect.signature(InlineKeyboardButton.__init__).parameters
+STYLE_MAP = {
+    "primary": getattr(enums.ButtonStyle, "PRIMARY", enums.ButtonStyle.DEFAULT),
+    "success": getattr(enums.ButtonStyle, "SUCCESS", enums.ButtonStyle.DEFAULT),
+    "danger": getattr(enums.ButtonStyle, "DANGER", enums.ButtonStyle.DEFAULT),
+    "default": enums.ButtonStyle.DEFAULT,
+}
 
+EMOJI_MAP = [
+    ("thumbnail", ("🖼️", "primary")),
+    ("split", ("✂️", "primary")),
+    ("caption", ("📝", "primary")),
+    ("prefix", ("⬅️", "primary")),
+    ("suffix", ("➡️", "primary")),
+    ("remname", ("✏️", "primary")),
+    ("rename", ("✏️", "primary")),
+    ("dump", ("📤", "primary")),
+    ("attachment", ("📎", "primary")),
+    ("metadata", ("🏷️", "primary")),
+    ("send as media", ("🎬", "success")),
+    ("send as document", ("📄", "primary")),
+    ("media", ("🎬", "primary")),
+    ("document", ("📄", "primary")),
+    ("audio", ("🎵", "primary")),
+    ("sub", ("💬", "primary")),
+    ("quality", ("🎞️", "primary")),
+    ("compress", ("🗜️", "primary")),
+    ("extract", ("📦", "primary")),
+    ("upload", ("☁️", "primary")),
+    ("gdrive", ("📁", "primary")),
+    ("rclone", ("🔄", "primary")),
+    ("yt-dlp", ("▶️", "primary")),
+    ("ytdlp", ("▶️", "primary")),
+    ("rss", ("📡", "primary")),
+    ("token", ("🔑", "primary")),
+    ("bot pm", ("🤖", "primary")),
+    ("view in bot pm", ("🤖", "success")),
+    ("universal", ("🌐", "primary")),
+    ("leech", ("📥", "primary")),
+    ("mirror", ("🪞", "primary")),
+    ("back", ("🔙", "primary")),
+    ("next", ("⏭️", "primary")),
+    ("prev", ("⏮️", "primary")),
+    ("close", ("✖️", "danger")),
+    ("cancel", ("🛑", "danger")),
+    ("stop", ("🛑", "danger")),
+    ("delete", ("🗑️", "danger")),
+    ("remove", ("🗑️", "danger")),
+    ("reset", ("♻️", "danger")),
+    ("done", ("✅", "success")),
+    ("save", ("💾", "success")),
+    ("confirm", ("✅", "success")),
+    ("start", ("🚀", "success")),
+]
+
+def _find_feature_emoji(lower_text: str):
+    for keyword, (emoji, default_style) in EMOJI_MAP:
+        if keyword in lower_text:
+            return emoji, default_style
+    return "⚙️", "primary"
 
 def _style_button(text: str, style=None):
-    t_str = str(text)
+    t_str = str(text).strip()
     lower = t_str.lower()
+    feature_emoji, feature_style = _find_feature_emoji(lower)
 
-    if any(k in lower for k in ["enable", ": on", "on ✅", "true"]):
-        if not t_str.startswith("✅"):
-            t_str = f"✅ {t_str}"
-        style = style or "success"
-    elif any(k in lower for k in ["disable", ": off", "off ❌", "false"]):
-        if not t_str.startswith("❌"):
-            t_str = f"❌ {t_str}"
-        style = style or "danger"
-    elif any(k in lower for k in ["cancel", "stop", "close", "delete", "remove"]):
-        if not any(t_str.startswith(e) for e in ["❌", "🛑", "🗑", "✖"]):
-            t_str = f"🛑 {t_str}"
-        style = style or "danger"
-    elif any(k in lower for k in ["done", "save", "confirm", "start", "leech", "mirror"]):
-        if not any(t_str.startswith(e) for e in ["✅", "🚀", "📥"]):
-            t_str = f"🚀 {t_str}"
-        style = style or "success"
-    elif any(k in lower for k in ["setting", "back", "next", "prev", "menu", "audio", "sub", "quality", "pm"]):
-        if not any(t_str.startswith(e) for e in ["⚙️", "◀️", "▶️", "🎬", "🤖"]):
-            t_str = f"⚙️ {t_str}"
-        style = style or "primary"
+    # 1. Active / ON state (KPSML-X uses '✅️' or '✅' or 'Enabled'/'ON') -> Green + ✅ + Feature Emoji
+    if t_str.startswith("✅") or any(k in lower for k in ["enable", ": on", "on ✅", "true", "selected", "active"]):
+        clean = t_str.lstrip("✅️✅ ").strip()
+        if not clean.startswith(feature_emoji):
+            clean = f"{feature_emoji} {clean}"
+        return f"✅ {clean}", style or "success"
 
-    return t_str, style
+    # 2. Inactive / OFF state -> Red + ❌ + Feature Emoji
+    if t_str.startswith("❌") or any(k in lower for k in ["disable", ": off", "off ❌", "false"]):
+        clean = t_str.lstrip("❌ ").strip()
+        if not clean.startswith(feature_emoji):
+            clean = f"{feature_emoji} {clean}"
+        return f"❌ {clean}", style or "danger"
 
+    # 3. Standard feature button -> Feature Emoji + Color
+    if not t_str.startswith(feature_emoji):
+        t_str = f"{feature_emoji} {t_str}"
+    return t_str, style or feature_style
 
 def _make_btn(text, url=None, callback_data=None, style=None):
     styled_text, resolved_style = _style_button(text, style)
-    kwargs = {"text": styled_text}
+    btn_style = STYLE_MAP.get(resolved_style, enums.ButtonStyle.DEFAULT)
+    kwargs = {
+        "text": styled_text,
+        "style": btn_style,
+    }
     if url is not None:
         kwargs["url"] = url
     if callback_data is not None:
         kwargs["callback_data"] = callback_data
-    if SUPPORTS_STYLE and resolved_style:
-        kwargs["style"] = resolved_style
     return InlineKeyboardButton(**kwargs)
-
 
 class ButtonMaker:
     def __init__(self):
