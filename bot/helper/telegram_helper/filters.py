@@ -62,6 +62,23 @@ class CustomFilters:
         return bool(uid == OWNER_ID or uid in user_data and user_data[uid].get('is_sudo'))
 
     sudo = create(sudo_user)
+
+    async def group_admin_user(self, client, message):
+        if message.chat.type not in [ChatType.GROUP, ChatType.SUPERGROUP]:
+            return False
+        if message.sender_chat and message.sender_chat.id == message.chat.id:
+            return True
+        if not message.from_user:
+            return False
+        try:
+            from pyrogram.enums import ChatMemberStatus
+            member = await client.get_chat_member(message.chat.id, message.from_user.id)
+            return member.status in [ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR]
+        except Exception:
+            return False
+
+    group_admin = create(group_admin_user)
+
     
     async def blacklist_user(self, _, message):
         user = message.from_user or message.sender_chat
