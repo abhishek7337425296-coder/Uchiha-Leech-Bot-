@@ -127,9 +127,13 @@ def _match_lang(tags: dict, selected_codes: list) -> bool:
     ltags = {str(k).lower(): str(v).strip().lower() for k, v in tags.items()}
     lang_val = ltags.get('language', '')
     title_val = ltags.get('title', '')
+    has_iso = bool(lang_val) and lang_val != 'und'
     for code in selected_codes:
         aliases = LANG_MAP.get(code, [code])
-        if lang_val in aliases or any(a in title_val for a in aliases if len(a) > 2):
+        if has_iso:
+            if lang_val in aliases:
+                return True
+        elif any(a in title_val for a in aliases if len(a) > 2):
             return True
     return False
 
