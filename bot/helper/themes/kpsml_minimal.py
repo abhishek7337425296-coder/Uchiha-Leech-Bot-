@@ -176,68 +176,45 @@ Type {help_command} to get a list of available commands</b>'''
     STATUS_NAME =       '📁 <b><i>{Name}</i></b>'
 
     #####---------PROGRESSIVE STATUS-------
-    BAR =               '
-✨ <code>{Bar}</code>
-'
-    PROCESSED =         '
-💾 <b>Processed:</b> <code>{Processed}</code>'
-    STATUS =            '
-🔄 <b>Status:</b> <a href="{Url}">{Status}</a>'
+    BAR =               '\n✨ <code>{Bar}</code>\n'
+    PROCESSED =         '\n💾 <b>Processed:</b> <code>{Processed}</code>'
+    STATUS =            '\n🔄 <b>Status:</b> <a href="{Url}">{Status}</a>'
     ETA =                                                ' • ⌛ <b>ETA:</b> <code>{Eta}</code>'
-    SPEED =             '
-⚡ <b>Speed:</b> <code>{Speed}</code>'
+    SPEED =             '\n⚡ <b>Speed:</b> <code>{Speed}</code>'
     ELAPSED =                                     ' • 🕒 <b>Elapsed:</b> <code>{Elapsed}</code>'
-    ENGINE =            '
-🛠 <b>Engine:</b> <code>{Engine}</code>'
+    ENGINE =            '\n🛠 <b>Engine:</b> <code>{Engine}</code>'
     STA_MODE =                                     ' • 🏷 <b>Mode:</b> {Mode}'
-    SEEDERS =           '
-🌱 <b>Seeders:</b> <code>{Seeders}</code> • '
+    SEEDERS =           '\n🌱 <b>Seeders:</b> <code>{Seeders}</code> • '
     LEECHERS =                                           '🧲 <b>Leechers:</b> <code>{Leechers}</code>'
 
     ####--------SEEDING----------
-    SEED_SIZE =      '
-💾 <b>Size:</b> <code>{Size}</code>'
-    SEED_SPEED =     '
-⚡ <b>Speed:</b> <code>{Speed}</code> • '
+    SEED_SIZE =      '\n💾 <b>Size:</b> <code>{Size}</code>'
+    SEED_SPEED =     '\n⚡ <b>Speed:</b> <code>{Speed}</code> • '
     UPLOADED =                                     '📤 <b>Uploaded:</b> <code>{Upload}</code>'
-    RATIO =          '
-⚖️ <b>Ratio:</b> <code>{Ratio}</code> • '
+    RATIO =          '\n⚖️ <b>Ratio:</b> <code>{Ratio}</code> • '
     TIME =                                         '🕒 <b>Time:</b> <code>{Time}</code>'
-    SEED_ENGINE =    '
-🛠 <b>Engine:</b> <code>{Engine}</code>'
+    SEED_ENGINE =    '\n🛠 <b>Engine:</b> <code>{Engine}</code>'
 
     ####--------NON-PROGRESSIVE + NON SEEDING----------
-    STATUS_SIZE =    '
-💾 <b>Size:</b> <code>{Size}</code>'
-    NON_ENGINE =     '
-🛠 <b>Engine:</b> <code>{Engine}</code>'
+    STATUS_SIZE =    '\n💾 <b>Size:</b> <code>{Size}</code>'
+    NON_ENGINE =     '\n🛠 <b>Engine:</b> <code>{Engine}</code>'
 
     ####--------OVERALL MSG FOOTER----------
-    USER =              '
-🙋‍♂️ <b>By:</b> {User} '
+    USER =              '\n🙋‍♂️ <b>By:</b> {User} '
     ID =                                                        '(<code>{Id}</code>)'
-    BTSEL =          '
-🎯 <b>Select:</b> {Btsel}'
-    CANCEL =         '
-❌ <b>Stop:</b> {Cancel}
-
-'
+    BTSEL =          '\n🎯 <b>Select:</b> {Btsel}'
+    CANCEL =         '\n❌ <b>Stop:</b> {Cancel}\n\n'
 
     ####------FOOTER--------
-    FOOTER = '📊 <b><i>Bot Stats</i></b>
-'
-    TASKS =  '📌 <b>Tasks:</b> <code>{Tasks}</code>
-'
-    BOT_TASKS = '📌 <b>Tasks:</b> <code>{Tasks}/{Ttask}</code> • 🟢 <b>Free:</b> <code>{Free}</code>
-'
+    FOOTER = '📊 <b><i>Bot Stats</i></b>\n'
+    TASKS =  '📌 <b>Tasks:</b> <code>{Tasks}</code>\n'
+    BOT_TASKS = '📌 <b>Tasks:</b> <code>{Tasks}/{Ttask}</code> • 🟢 <b>Free:</b> <code>{Free}</code>\n'
     Cpu = '💻 <b>CPU:</b> <code>{cpu}%</code> • '
     FREE =                      '💿 <b>Free:</b> <code>{free} [{free_p}%]</code>'
-    Ram = '
-🧬 <b>RAM:</b> <code>{ram}%</code> • '
+    Ram = '\n🧬 <b>RAM:</b> <code>{ram}%</code> • '
     uptime =                     '🔋 <b>Uptime:</b> <code>{uptime}</code>'
-    DL = '
-📥 <b>DL:</b> <code>{DL}/s</code> • '
-    UL =                        '📤 <b>UL:</b> <code>{UL}/s</code>'
+    DL = '\n📥 <b>DL:</b> <code>{DL}/s</code> • '
+    UL =                        '📤 <b>UL:</b> <code>{UL}/s</code>\n\n'
 
     ###--------BUTTONS-------
     PREVIOUS = '⫷'
