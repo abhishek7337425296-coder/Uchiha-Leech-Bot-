@@ -1,3 +1,4 @@
+from pyrogram.types import ReplyParameters
 from pyrogram.types import LinkPreviewOptions
 #!/usr/bin/env python3
 from traceback import format_exc
@@ -25,7 +26,7 @@ async def sendMessage(message, text, buttons=None, photo=None, **kwargs):
             try:
                 if photo == 'IMAGES':
                     photo = rchoice(config_dict['IMAGES'])
-                return await message.reply_photo(photo=photo, reply_to_message_id=message.id,
+                return await message.reply_photo(photo=photo, reply_parameters=ReplyParameters(message_id=message.id) if (message.id) else None,
                                                  caption=text, reply_markup=buttons, disable_notification=True, **kwargs)
             except IndexError:
                 pass
@@ -37,7 +38,7 @@ async def sendMessage(message, text, buttons=None, photo=None, **kwargs):
             except Exception as e:
                 LOGGER.error(format_exc())
         return await message.reply(text=text, link_preview_options=LinkPreviewOptions(is_disabled=True), disable_notification=True,
-                                    reply_markup=buttons, reply_to_message_id=rply.id if (rply := message.reply_to_message) and not rply.text and not rply.caption else None,
+                                    reply_markup=buttons, reply_parameters=ReplyParameters(message_id=rply.id if (rply := message.reply_to_message) if (rply.id if (rply := message.reply_to_message) else None) and not rply.text and not rply.caption else None,
                                     **kwargs)
     except FloodWait as f:
         LOGGER.warning(str(f))
@@ -111,7 +112,7 @@ async def sendMultiMessage(chat_ids, text, buttons=None, photo=None):
                     if photo == 'IMAGES':
                         photo = rchoice(config_dict['IMAGES'])
                     sent = await bot.send_photo(chat_id=chat.id, photo=photo, caption=text,
-                                                     reply_markup=buttons, reply_to_message_id=topic_id, disable_notification=True)
+                                                     reply_markup=buttons, reply_parameters=ReplyParameters(message_id=topic_id) if (topic_id) else None, disable_notification=True)
                     msg_dict[f"{chat.id}:{topic_id}"] = sent
                 except IndexError:
                     pass
@@ -125,7 +126,7 @@ async def sendMultiMessage(chat_ids, text, buttons=None, photo=None):
                 continue
             LOGGER.info("DEBUG CP 2")
             sent = await bot.send_message(chat_id=chat.id, text=text, link_preview_options=LinkPreviewOptions(is_disabled=True),
-                                               disable_notification=True, reply_to_message_id=topic_id, reply_markup=buttons)
+                                               disable_notification=True, reply_parameters=ReplyParameters(message_id=topic_id) if (topic_id) else None, reply_markup=buttons)
             msg_dict[f"{chat.id}:{topic_id}"] = sent
         except FloodWait as f:
             LOGGER.warning(str(f))
