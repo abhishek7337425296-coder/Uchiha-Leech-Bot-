@@ -419,6 +419,27 @@ async def get_content_type(url):
         return None
 
 
+
+import json as _json
+from os import path as _os_path
+_UDATA_FILE = "/usr/src/app/user_data_local.json"
+def _load_local_udata():
+    if _os_path.exists(_UDATA_FILE):
+        try:
+            with open(_UDATA_FILE, "r") as _f:
+                raw = _json.load(_f)
+            for k, v in raw.items():
+                user_data[int(k)] = v
+        except Exception:
+            pass
+def _save_local_udata():
+    try:
+        with open(_UDATA_FILE, "w") as _f:
+            _json.dump({str(k): v for k, v in user_data.items()}, _f)
+    except Exception:
+        pass
+_load_local_udata()
+
 def update_user_ldata(id_, key=None, value=None):
     exception_keys = ['is_sudo', 'is_auth', 'dly_tasks', 'is_blacklist', 'token', 'time']
     if key is None and value is None:
@@ -431,6 +452,7 @@ def update_user_ldata(id_, key=None, value=None):
         return
     user_data.setdefault(id_, {})
     user_data[id_][key] = value
+    _save_local_udata()
 
 
 async def download_image_url(url):

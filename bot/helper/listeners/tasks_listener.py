@@ -277,6 +277,7 @@ class MirrorLeechListener:
                 self.newDir = ""
                 up_path = dl_path
 
+        self.user_dict = user_data.get(self.user_id, self.user_dict)
         acfg = self.user_dict.get('audio_track', {})
         scfg = self.user_dict.get('sub_track', {})
         vcfg = self.user_dict.get('sample_video', {})
