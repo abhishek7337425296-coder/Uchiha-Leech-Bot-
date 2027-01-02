@@ -1,3 +1,4 @@
+from pyrogram.types import LinkPreviewOptions
 #!/usr/bin/env python3
 from time import time
 from aiofiles.os import remove as aioremove

@@ -1,3 +1,4 @@
+from pyrogram.types import LinkPreviewOptions
 #!/usr/bin/env python3
 from traceback import format_exc
 from asyncio import sleep

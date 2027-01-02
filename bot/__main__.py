@@ -1,3 +1,4 @@
+from pyrogram.types import LinkPreviewOptions
 from time import time, monotonic
 from datetime import datetime
 from sys import executable
