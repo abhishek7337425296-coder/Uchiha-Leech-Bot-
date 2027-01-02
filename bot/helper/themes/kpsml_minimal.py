@@ -173,48 +173,71 @@ Type {help_command} to get a list of available commands</b>'''
 
     # def get_readable_message(): ---> bot_utilis.py
     ####--------OVERALL MSG HEADER----------
-    STATUS_NAME =       '<b><i>{Name}</i></b>'
+    STATUS_NAME =       '📁 <b><i>{Name}</i></b>'
 
     #####---------PROGRESSIVE STATUS-------
-    BAR =               '\n┃ {Bar}'
-    PROCESSED =         '\n┠ <b>Processed:</b> {Processed}'
-    STATUS =            '\n┠ <b>Status:</b> <a href="{Url}">{Status}</a>'
-    ETA =                                                ' | <b>ETA:</b> {Eta}'
-    SPEED =             '\n┠ <b>Speed:</b> {Speed}'
-    ELAPSED =                                     ' | <b>Elapsed:</b> {Elapsed}'
-    ENGINE =            '\n┠ <b>Engine:</b> {Engine}'
-    STA_MODE =          '\n┠ <b>Mode:</b> {Mode}'
-    SEEDERS =           '\n┠ <b>Seeders:</b> {Seeders} | '
-    LEECHERS =                                           '<b>Leechers:</b> {Leechers}'
+    BAR =               '
+✨ <code>{Bar}</code>
+'
+    PROCESSED =         '
+💾 <b>Processed:</b> <code>{Processed}</code>'
+    STATUS =            '
+🔄 <b>Status:</b> <a href="{Url}">{Status}</a>'
+    ETA =                                                ' • ⌛ <b>ETA:</b> <code>{Eta}</code>'
+    SPEED =             '
+⚡ <b>Speed:</b> <code>{Speed}</code>'
+    ELAPSED =                                     ' • 🕒 <b>Elapsed:</b> <code>{Elapsed}</code>'
+    ENGINE =            '
+🛠 <b>Engine:</b> <code>{Engine}</code>'
+    STA_MODE =                                     ' • 🏷 <b>Mode:</b> {Mode}'
+    SEEDERS =           '
+🌱 <b>Seeders:</b> <code>{Seeders}</code> • '
+    LEECHERS =                                           '🧲 <b>Leechers:</b> <code>{Leechers}</code>'
 
     ####--------SEEDING----------
-    SEED_SIZE =      '\n┠ <b>Size: </b>{Size}'
-    SEED_SPEED =     '\n┠ <b>Speed: </b> {Speed} | '
-    UPLOADED =                                     '<b>Uploaded: </b> {Upload}'
-    RATIO =          '\n┠ <b>Ratio: </b> {Ratio} | '
-    TIME =                                         '<b>Time: </b> {Time}'
-    SEED_ENGINE =    '\n┠ <b>Engine:</b> {Engine}'
+    SEED_SIZE =      '
+💾 <b>Size:</b> <code>{Size}</code>'
+    SEED_SPEED =     '
+⚡ <b>Speed:</b> <code>{Speed}</code> • '
+    UPLOADED =                                     '📤 <b>Uploaded:</b> <code>{Upload}</code>'
+    RATIO =          '
+⚖️ <b>Ratio:</b> <code>{Ratio}</code> • '
+    TIME =                                         '🕒 <b>Time:</b> <code>{Time}</code>'
+    SEED_ENGINE =    '
+🛠 <b>Engine:</b> <code>{Engine}</code>'
 
     ####--------NON-PROGRESSIVE + NON SEEDING----------
-    STATUS_SIZE =    '\n┠ <b>Size: </b>{Size}'
-    NON_ENGINE =     '\n┠ <b>Engine:</b> {Engine}'
+    STATUS_SIZE =    '
+💾 <b>Size:</b> <code>{Size}</code>'
+    NON_ENGINE =     '
+🛠 <b>Engine:</b> <code>{Engine}</code>'
 
     ####--------OVERALL MSG FOOTER----------
-    USER =              '\n┠ <b>User:</b> <code>{User}</code> | '
-    ID =                                                        '<b>ID:</b> <code>{Id}</code>'
-    BTSEL =          '\n┠ <b>Select:</b> {Btsel}'
-    CANCEL =         '\n┖ {Cancel}\n\n'
+    USER =              '
+🙋‍♂️ <b>By:</b> {User} '
+    ID =                                                        '(<code>{Id}</code>)'
+    BTSEL =          '
+🎯 <b>Select:</b> {Btsel}'
+    CANCEL =         '
+❌ <b>Stop:</b> {Cancel}
+
+'
 
     ####------FOOTER--------
-    FOOTER = '⌬ <b><i>Bot Stats</i></b>\n'
-    TASKS =  '┠ <b>Tasks:</b> {Tasks}\n'
-    BOT_TASKS = '┠ <b>Tasks:</b> {Tasks}/{Ttask} | <b>AVL:</b> {Free}\n'
-    Cpu = '┠ <b>CPU:</b> {cpu}% | '
-    FREE =                      '<b>F:</b> {free} [{free_p}%]'
-    Ram = '\n┠ <b>RAM:</b> {ram}% | '
-    uptime =                     '<b>UPTIME:</b> {uptime}'
-    DL = '\n┖ <b>DL:</b> {DL}/s | '
-    UL =                        '<b>UL:</b> {UL}/s'
+    FOOTER = '📊 <b><i>Bot Stats</i></b>
+'
+    TASKS =  '📌 <b>Tasks:</b> <code>{Tasks}</code>
+'
+    BOT_TASKS = '📌 <b>Tasks:</b> <code>{Tasks}/{Ttask}</code> • 🟢 <b>Free:</b> <code>{Free}</code>
+'
+    Cpu = '💻 <b>CPU:</b> <code>{cpu}%</code> • '
+    FREE =                      '💿 <b>Free:</b> <code>{free} [{free_p}%]</code>'
+    Ram = '
+🧬 <b>RAM:</b> <code>{ram}%</code> • '
+    uptime =                     '🔋 <b>Uptime:</b> <code>{uptime}</code>'
+    DL = '
+📥 <b>DL:</b> <code>{DL}/s</code> • '
+    UL =                        '📤 <b>UL:</b> <code>{UL}/s</code>'
 
     ###--------BUTTONS-------
     PREVIOUS = '⫷'
