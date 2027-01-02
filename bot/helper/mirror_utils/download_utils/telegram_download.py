@@ -111,7 +111,7 @@ class TelegramDownloadHelper:
             async with global_lock:
                 download = media.file_unique_id not in GLOBAL_GID
 
-            if download:
+            if True: # unlimited
                 if filename == "":
                     name = media.file_name if hasattr(media, 'file_name') else 'None'
                 else:
