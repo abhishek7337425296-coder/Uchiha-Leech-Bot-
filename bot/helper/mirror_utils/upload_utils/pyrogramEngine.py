@@ -1,4 +1,3 @@
-from pyrogram.types import ReplyParameters
 #!/usr/bin/env python3
 from traceback import format_exc
 from logging import getLogger, ERROR
@@ -110,7 +109,7 @@ class TgUploader:
                     chat_id=self.__user_id,
                     from_chat_id=self.__sent_msg.chat.id,
                     message_id=self.__sent_msg.id,
-                    reply_parameters=ReplyParameters(message_id=self.__listener.botpmmsg.id if self.__listener.botpmmsg else None) if (self.__listener.botpmmsg.id if self.__listener.botpmmsg else None) else None
+                    reply_to_message_id=self.__listener.botpmmsg.id if self.__listener.botpmmsg else None
                 )
                 if copied and self.__has_buttons:
                     btn_markup = InlineKeyboardMarkup(BTN) if (BTN := self.__sent_msg.reply_markup.inline_keyboard[:-1]) else None
@@ -127,7 +126,7 @@ class TgUploader:
                         chat_id=int(chat_id),
                         from_chat_id=self.__sent_msg.chat.id,
                         message_id=self.__sent_msg.id,
-                        reply_parameters=ReplyParameters(message_id=msg.id) if (msg.id) else None
+                        reply_to_message_id=msg.id
                     )
                     # Layer 161 Needed for Topics !
                     if config_dict['CLEAN_LOG_MSG'] and msg.text:
@@ -258,7 +257,7 @@ class TgUploader:
 
     async def __send_media_group(self, subkey, key, msgs):
         msgs_list = await msgs[0].reply_to_message.reply_media_group(media=self.__get_input_media(subkey, key),
-                                                                    disable_notification=True)
+                                                                    quote=True, disable_notification=True)
         for msg in msgs:
             if msg.link in self.__msgs_dict:
                 del self.__msgs_dict[msg.link]
@@ -396,7 +395,7 @@ class TgUploader:
                     return
                 buttons = await self.__buttons(self.__up_path, is_video)
                 nrml_media = await self.__client.send_document(chat_id=self.__sent_msg.chat.id,
-                                                                       reply_parameters=ReplyParameters(message_id=self.__sent_msg.id) if (self.__sent_msg.id) else None,
+                                                                       reply_to_message_id=self.__sent_msg.id,
                                                                        document=self.__up_path,
                                                                        thumb=thumb,
                                                                        caption=cap_mono,
@@ -407,7 +406,7 @@ class TgUploader:
                 
                 if self.__prm_media and (self.__has_buttons or not self.__leechmsg):
                     try:
-                        self.__sent_msg = await bot.copy_message(nrml_media.chat.id, nrml_media.chat.id, nrml_media.id, reply_parameters=ReplyParameters(message_id=self.__sent_msg.id) if (self.__sent_msg.id) else None, reply_markup=buttons)
+                        self.__sent_msg = await bot.copy_message(nrml_media.chat.id, nrml_media.chat.id, nrml_media.id, reply_to_message_id=self.__sent_msg.id, reply_markup=buttons)
                         if self.__sent_msg: await deleteMessage(nrml_media)
                     except:
                         self.__sent_msg = nrml_media
@@ -440,7 +439,7 @@ class TgUploader:
                     return
                 buttons = await self.__buttons(self.__up_path, is_video)
                 nrml_media = await self.__client.send_video(chat_id=self.__sent_msg.chat.id,
-                                                                    reply_parameters=ReplyParameters(message_id=self.__sent_msg.id) if (self.__sent_msg.id) else None,
+                                                                    reply_to_message_id=self.__sent_msg.id,
                                                                     video=self.__up_path,
                                                                     caption=cap_mono,
                                                                     duration=duration,
@@ -453,7 +452,7 @@ class TgUploader:
                                                                     reply_markup=buttons)
                 if self.__prm_media and (self.__has_buttons or not self.__leechmsg):
                     try:
-                        self.__sent_msg = await bot.copy_message(nrml_media.chat.id, nrml_media.chat.id, nrml_media.id, reply_parameters=ReplyParameters(message_id=self.__sent_msg.id) if (self.__sent_msg.id) else None, reply_markup=buttons)
+                        self.__sent_msg = await bot.copy_message(nrml_media.chat.id, nrml_media.chat.id, nrml_media.id, reply_to_message_id=self.__sent_msg.id, reply_markup=buttons)
                         if self.__sent_msg: await deleteMessage(nrml_media)
                     except:
                         self.__sent_msg = nrml_media
@@ -465,7 +464,7 @@ class TgUploader:
                 if self.__is_cancelled:
                     return
                 self.__sent_msg = await self.__client.send_audio(chat_id=self.__sent_msg.chat.id,
-                                                                    reply_parameters=ReplyParameters(message_id=self.__sent_msg.id) if (self.__sent_msg.id) else None,
+                                                                    reply_to_message_id=self.__sent_msg.id,
                                                                     audio=self.__up_path,
                                                                     caption=cap_mono,
                                                                     duration=duration,
@@ -480,7 +479,7 @@ class TgUploader:
                 if self.__is_cancelled:
                     return
                 self.__sent_msg = await self.__client.send_photo(chat_id=self.__sent_msg.chat.id,
-                                                                    reply_parameters=ReplyParameters(message_id=self.__sent_msg.id) if (self.__sent_msg.id) else None,
+                                                                    reply_to_message_id=self.__sent_msg.id,
                                                                     photo=self.__up_path,
                                                                     caption=cap_mono,
                                                                     disable_notification=True,

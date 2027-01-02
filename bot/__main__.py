@@ -1,9 +1,7 @@
-from pyrogram.types import LinkPreviewOptions
 from time import time, monotonic
 from datetime import datetime
 from sys import executable
 from os import execl as osexecl
-import asyncio
 from asyncio import create_subprocess_exec, gather, run as asyrun
 from uuid import uuid4
 from base64 import b64decode
@@ -20,7 +18,6 @@ from pyrogram.enums import ChatMemberStatus, ChatType
 from pyrogram.handlers import MessageHandler, CallbackQueryHandler
 from pyrogram.filters import command, private, regex
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-from pyrogram.enums import ButtonStyle
 
 from bot import bot, user, bot_name, config_dict, user_data, botStartTime, LOGGER, Interval, DATABASE_URL, QbInterval, INCOMPLETE_TASK_NOTIFIER, scheduler, bot_cache
 from bot.version import get_version
@@ -44,8 +41,8 @@ async def stats(client, message):
 @new_task
 async def start(client, message):
     buttons = ButtonMaker()
-    buttons.ubutton(BotTheme('ST_BN1_NAME'), BotTheme('ST_BN1_URL'), style='primary')
-    buttons.ubutton(BotTheme('ST_BN2_NAME'), BotTheme('ST_BN2_URL'), style='success')
+    buttons.ubutton(BotTheme('ST_BN1_NAME'), BotTheme('ST_BN1_URL'))
+    buttons.ubutton(BotTheme('ST_BN2_NAME'), BotTheme('ST_BN2_URL'))
     reply_markup = buttons.build_menu(2)
     if len(message.command) > 1 and message.command[1] == "kpsmlx":
         await deleteMessage(message)
@@ -84,7 +81,7 @@ async def token_callback(_, query):
     update_user_ldata(user_id, 'time', time())
     await query.answer('Activated Temporary Token!', show_alert=True)
     kb = query.message.reply_markup.inline_keyboard[1:]
-    kb.insert(0, [InlineKeyboardButton(BotTheme('ACTIVATED'), callback_data='pass activated', style='success')])
+    kb.insert(0, [InlineKeyboardButton(BotTheme('ACTIVATED'), callback_data='pass activated')])
     await editReplyMarkup(query.message, InlineKeyboardMarkup(kb))
 
 
@@ -170,7 +167,7 @@ async def bot_help(client, message):
     buttons.ibutton(BotTheme('USER_BT'), f'kpsmlx {user_id} guide users')
     buttons.ibutton(BotTheme('MICS_BT'), f'kpsmlx {user_id} guide miscs')
     buttons.ibutton(BotTheme('O_S_BT'), f'kpsmlx {user_id} guide admin')
-    buttons.ibutton(BotTheme('CLOSE_BT'), f'kpsmlx {user_id} close', style='danger')
+    buttons.ibutton(BotTheme('CLOSE_BT'), f'kpsmlx {user_id} close')
     await sendMessage(message, BotTheme('HELP_HEADER'), buttons.build_menu(2))
 
 
@@ -185,10 +182,10 @@ async def restart_notification():
     async def send_incompelete_task_message(cid, msg):
         try:
             if msg.startswith("⌬ <b><i>Restarted Successfully!</i></b>"):
-                await bot.edit_message_text(chat_id=chat_id, message_id=msg_id, text=msg, link_preview_options=LinkPreviewOptions(is_disabled=True))
+                await bot.edit_message_text(chat_id=chat_id, message_id=msg_id, text=msg, disable_web_page_preview=True)
                 await aioremove(".restartmsg")
             else:
-                await bot.send_message(chat_id=cid, text=msg, link_preview_options=LinkPreviewOptions(is_disabled=True), disable_notification=True)
+                await bot.send_message(chat_id=cid, text=msg, disable_web_page_preview=True, disable_notification=True)
         except Exception as e:
             LOGGER.error(e)
 
@@ -277,8 +274,7 @@ async def stop_signals():
         await bot.stop()
 
 
-bot_loop = asyncio.get_event_loop()
-bot_run = bot_loop.run_until_complete
+bot_run = bot.loop.run_until_complete
 bot_run(main())
 bot_run(idle())
 bot_run(stop_signals())

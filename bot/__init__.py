@@ -1,6 +1,5 @@
 import pyrogram.client
 from pyrogram.types import LinkPreviewOptions, ReplyParameters
-
 _orig_send_message = pyrogram.client.Client.send_message
 async def _patched_send_message(self, *args, **kwargs):
     if "disable_web_page_preview" in kwargs:
@@ -13,7 +12,6 @@ async def _patched_send_message(self, *args, **kwargs):
             kwargs["reply_parameters"] = ReplyParameters(message_id=rid)
     return await _orig_send_message(self, *args, **kwargs)
 pyrogram.client.Client.send_message = _patched_send_message
-
 _orig_send_photo = pyrogram.client.Client.send_photo
 async def _patched_send_photo(self, *args, **kwargs):
     if "reply_to_message_id" in kwargs:
@@ -22,7 +20,6 @@ async def _patched_send_photo(self, *args, **kwargs):
             kwargs["reply_parameters"] = ReplyParameters(message_id=rid)
     return await _orig_send_photo(self, *args, **kwargs)
 pyrogram.client.Client.send_photo = _patched_send_photo
-
 _orig_send_document = pyrogram.client.Client.send_document
 async def _patched_send_document(self, *args, **kwargs):
     if "reply_to_message_id" in kwargs:
@@ -31,7 +28,6 @@ async def _patched_send_document(self, *args, **kwargs):
             kwargs["reply_parameters"] = ReplyParameters(message_id=rid)
     return await _orig_send_document(self, *args, **kwargs)
 pyrogram.client.Client.send_document = _patched_send_document
-
 _orig_edit_message_text = pyrogram.client.Client.edit_message_text
 async def _patched_edit_message_text(self, *args, **kwargs):
     if "disable_web_page_preview" in kwargs:
@@ -828,8 +824,7 @@ with open("a2c.conf", "a+") as a:
     if TORRENT_TIMEOUT:
         a.write(f"bt-stop-timeout={TORRENT_TIMEOUT}\n")
     a.write(f"bt-tracker=[{trackers}]")
-srun([bot_cache["pkgs"][0], "--enable-rpc=true", "--rpc-listen-port=6800", "--rpc-allow-origin-all=true", "--daemon=true", "--max-connection-per-server=16", "--split=32", "--min-split-size=1M", "--max-overall-download-limit=0", "--bt-max-peers=200"])
-sleep(2)
+srun([bot_cache['pkgs'][0], "--conf-path=/usr/src/app/a2c.conf"])
 alive = Popen(["python3", "alive.py"])
 sleep(0.5)
 if ospath.exists('accounts.zip'):
@@ -906,6 +901,6 @@ else:
 log_info("Creating client from BOT_TOKEN")
 bot = wztgClient('bot', TELEGRAM_API, TELEGRAM_HASH, bot_token=BOT_TOKEN, workers=1000,
                parse_mode=enums.ParseMode.HTML).start()
-bot_loop = getattr(bot, "loop", None) or bot._loop
+bot_loop = bot.loop
 bot_name = bot.me.username
 scheduler = AsyncIOScheduler(timezone=str(get_localzone()), event_loop=bot_loop)

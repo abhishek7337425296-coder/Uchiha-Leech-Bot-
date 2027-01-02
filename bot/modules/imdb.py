@@ -1,4 +1,3 @@
-from pyrogram.types import ReplyParameters
 #!/usr/bin/env python3
 from contextlib import suppress
 from re import findall, search, IGNORECASE
@@ -444,7 +443,7 @@ async def imdb_callback(_, query):
                     chat_id=reply_to.chat.id,
                     caption=cap,
                     photo=imdb["poster"],
-                    reply_parameters=ReplyParameters(message_id=reply_to.id) if (reply_to.id) else None,
+                    reply_to_message_id=reply_to.id,
                     reply_markup=buttons.build_menu(1),
                 )
             except (MediaEmpty, PhotoInvalidDimensions, WebpageMediaEmpty):
