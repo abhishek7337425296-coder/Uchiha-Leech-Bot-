@@ -1,3 +1,5 @@
+import json
+from io import BytesIO
 #!/usr/bin/env python3
 from datetime import datetime
 from pyrogram.handlers import MessageHandler, CallbackQueryHandler
@@ -106,6 +108,9 @@ async def get_user_settings(from_user, key=None, edit_type=None, edit_mode=None)
             t = str(datetime.now() - user_dict['dly_tasks'][0]).split(':')
             lastused = f"{t[0]}h {t[1]}m {t[2].split('.')[0]}s ago"
         else: lastused = "Bot Not Used yet.."
+
+        buttons.ibutton("Export Settings", f"userset {user_id} export_set")
+        buttons.ibutton("Import Settings", f"userset {user_id} import_set")
 
         text = BotTheme('UNIVERSAL', NAME=name, YT=escape(ytopt), DT=f"{dailytas} / {dailytl}", LAST_USED=lastused, BOT_PM=bot_pm, MEDIAINFO=mediainfo, SAVE_MODE=save_mode, USESS=u_sess)
         buttons.ibutton("Back", f"userset {user_id} back", "footer")
@@ -511,6 +516,34 @@ async def set_sample_custom(client, message, pre_event):
     await update_user_settings(pre_event, 'sample_menu')
     if DATABASE_URL:
         await DbManger().update_user_data(user_id)
+
+async def import_user_settings(client, message, pre_event):
+    user_id = message.from_user.id
+    handler_dict[user_id] = False
+    doc = message.document
+    if not doc or not doc.file_name.lower().endswith('.json'):
+        await deleteMessage(message)
+        await update_user_settings(pre_event, 'universal')
+        return
+    dl_path = await message.download()
+    await deleteMessage(message)
+    try:
+        with open(dl_path, 'r', encoding='utf-8') as jf:
+            loaded = json.load(jf)
+        if not isinstance(loaded, dict):
+            raise ValueError("Invalid JSON format")
+        skip_keys = {'dly_tasks', 'thumb', 'rclone'}
+        for k, v in loaded.items():
+            if k not in skip_keys:
+                update_user_ldata(user_id, k, v)
+        if DATABASE_URL:
+            await DbManger().update_user_data(user_id)
+    except Exception as e:
+        LOGGER.error(f"Import settings error for {user_id}: {e}")
+    finally:
+        if await aiopath.exists(dl_path):
+            await aioremove(dl_path)
+    await update_user_settings(pre_event, 'universal')
 
 async def edit_user_settings(client, query):
     from_user = query.from_user
