@@ -1,3 +1,46 @@
+import pyrogram.client
+from pyrogram.types import LinkPreviewOptions, ReplyParameters
+
+_orig_send_message = pyrogram.client.Client.send_message
+async def _patched_send_message(self, *args, **kwargs):
+    if "disable_web_page_preview" in kwargs:
+        val = kwargs.pop("disable_web_page_preview")
+        if val is not None and "link_preview_options" not in kwargs:
+            kwargs["link_preview_options"] = LinkPreviewOptions(is_disabled=bool(val))
+    if "reply_to_message_id" in kwargs:
+        rid = kwargs.pop("reply_to_message_id")
+        if rid and "reply_parameters" not in kwargs:
+            kwargs["reply_parameters"] = ReplyParameters(message_id=rid)
+    return await _orig_send_message(self, *args, **kwargs)
+pyrogram.client.Client.send_message = _patched_send_message
+
+_orig_send_photo = pyrogram.client.Client.send_photo
+async def _patched_send_photo(self, *args, **kwargs):
+    if "reply_to_message_id" in kwargs:
+        rid = kwargs.pop("reply_to_message_id")
+        if rid and "reply_parameters" not in kwargs:
+            kwargs["reply_parameters"] = ReplyParameters(message_id=rid)
+    return await _orig_send_photo(self, *args, **kwargs)
+pyrogram.client.Client.send_photo = _patched_send_photo
+
+_orig_send_document = pyrogram.client.Client.send_document
+async def _patched_send_document(self, *args, **kwargs):
+    if "reply_to_message_id" in kwargs:
+        rid = kwargs.pop("reply_to_message_id")
+        if rid and "reply_parameters" not in kwargs:
+            kwargs["reply_parameters"] = ReplyParameters(message_id=rid)
+    return await _orig_send_document(self, *args, **kwargs)
+pyrogram.client.Client.send_document = _patched_send_document
+
+_orig_edit_message_text = pyrogram.client.Client.edit_message_text
+async def _patched_edit_message_text(self, *args, **kwargs):
+    if "disable_web_page_preview" in kwargs:
+        val = kwargs.pop("disable_web_page_preview")
+        if val is not None and "link_preview_options" not in kwargs:
+            kwargs["link_preview_options"] = LinkPreviewOptions(is_disabled=bool(val))
+    return await _orig_edit_message_text(self, *args, **kwargs)
+pyrogram.client.Client.edit_message_text = _patched_edit_message_text
+
 #!/usr/bin/env python3
 from tzlocal import get_localzone
 from pytz import timezone
