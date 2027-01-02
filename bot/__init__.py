@@ -37,6 +37,21 @@ async def _patched_edit_message_text(self, *args, **kwargs):
             kwargs["link_preview_options"] = LinkPreviewOptions(is_disabled=bool(val))
     return await _orig_edit_message_text(self, *args, **kwargs)
 pyrogram.client.Client.edit_message_text = _patched_edit_message_text
+from pyrogram.types import Message as _PyroMessage
+
+def _wrap_reply(orig_fn):
+    async def _wrapped(self, *args, **kwargs):
+        if "quote" in kwargs:
+            q = kwargs.pop("quote")
+            if q and "reply_parameters" not in kwargs and "reply_to_message_id" not in kwargs:
+                kwargs["reply_parameters"] = ReplyParameters(message_id=self.id)
+        return await orig_fn(self, *args, **kwargs)
+    return _wrapped
+
+for _m in ("reply", "reply_text", "reply_photo", "reply_document", "reply_video", "reply_audio", "reply_animation", "reply_sticker"):
+    if hasattr(_PyroMessage, _m):
+        setattr(_PyroMessage, _m, _wrap_reply(getattr(_PyroMessage, _m)))
+
 
 #!/usr/bin/env python3
 from tzlocal import get_localzone
