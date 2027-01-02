@@ -41,14 +41,22 @@ from pyrogram.types import Message as _PyroMessage
 
 def _wrap_reply(orig_fn):
     async def _wrapped(self, *args, **kwargs):
+        if "disable_web_page_preview" in kwargs:
+            val = kwargs.pop("disable_web_page_preview")
+            if val is not None and "link_preview_options" not in kwargs:
+                kwargs["link_preview_options"] = LinkPreviewOptions(is_disabled=bool(val))
         if "quote" in kwargs:
             q = kwargs.pop("quote")
             if q and "reply_parameters" not in kwargs and "reply_to_message_id" not in kwargs:
                 kwargs["reply_parameters"] = ReplyParameters(message_id=self.id)
+        if "reply_to_message_id" in kwargs:
+            rid = kwargs.pop("reply_to_message_id")
+            if rid and "reply_parameters" not in kwargs:
+                kwargs["reply_parameters"] = ReplyParameters(message_id=rid)
         return await orig_fn(self, *args, **kwargs)
     return _wrapped
 
-for _m in ("reply", "reply_text", "reply_photo", "reply_document", "reply_video", "reply_audio", "reply_animation", "reply_sticker"):
+for _m in ("reply", "reply_text", "reply_photo", "reply_document", "reply_video", "reply_audio", "reply_animation", "reply_sticker", "edit", "edit_text", "edit_caption"):
     if hasattr(_PyroMessage, _m):
         setattr(_PyroMessage, _m, _wrap_reply(getattr(_PyroMessage, _m)))
 
