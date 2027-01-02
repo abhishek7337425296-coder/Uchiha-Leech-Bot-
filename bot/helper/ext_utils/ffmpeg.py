@@ -105,7 +105,7 @@ LANG_MAP = {
 }
 
 async def probe_streams(media_file: str):
-    ffprobe_bin = bot_cache['pkgs'][2].replace('ffmpeg', 'ffprobe')
+    import shutil; ffprobe_bin = shutil.which('ffprobe') or bot_cache['pkgs'][2].replace('ffmpeg', 'ffprobe')
     cmd = [ffprobe_bin, '-v', 'quiet', '-print_format', 'json', '-show_format', '-show_streams', media_file]
     proc = await create_subprocess_exec(*cmd, stdout=PIPE, stderr=PIPE)
     stdout, _ = await proc.communicate()
@@ -120,8 +120,9 @@ async def probe_streams(media_file: str):
 def _match_lang(tags: dict, selected_codes: list) -> bool:
     if not tags:
         return False
-    lang_val = str(tags.get('language', '')).strip().lower()
-    title_val = str(tags.get('title', '')).strip().lower()
+    ltags = {str(k).lower(): str(v).strip().lower() for k, v in tags.items()}
+    lang_val = ltags.get('language', '')
+    title_val = ltags.get('title', '')
     for code in selected_codes:
         aliases = LANG_MAP.get(code, [code])
         if lang_val in aliases or any(a in title_val for a in aliases if len(a) > 2):

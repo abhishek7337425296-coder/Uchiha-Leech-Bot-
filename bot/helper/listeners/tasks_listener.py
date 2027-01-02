@@ -277,6 +277,35 @@ class MirrorLeechListener:
                 self.newDir = ""
                 up_path = dl_path
 
+        acfg = self.user_dict.get('audio_track', {})
+        scfg = self.user_dict.get('sub_track', {})
+        vcfg = self.user_dict.get('sample_video', {})
+        do_tracks = (acfg.get('mode', 'off') != 'off') or (scfg.get('mode', 'off') != 'off')
+        do_sample = vcfg.get('enabled', False)
+
+        if self.isLeech and (do_tracks or do_sample):
+            t_media = up_path or dl_path
+            t_dir = f"{self.dir}10001"
+            await makedirs(t_dir, exist_ok=True)
+            if await aiopath.isfile(t_media) and (await get_document_type(t_media))[0]:
+                b_d, f_n = ospath.split(t_media)
+                if do_tracks:
+                    await process_tracks(self, b_d, t_media, ospath.join(t_dir, f_n), acfg, scfg)
+                if do_sample:
+                    await generate_sample_video(self, b_d, t_media, vcfg)
+            elif await aiopath.isdir(t_media):
+                for dp, _, files in await sync_to_async(walk, t_media):
+                    for fn in list(files):
+                        if fn.startswith("SAMPLE_"):
+                            continue
+                        vf = ospath.join(dp, fn)
+                        if (await get_document_type(vf))[0]:
+                            if do_tracks:
+                                await process_tracks(self, dp, vf, ospath.join(t_dir, fn), acfg, scfg)
+                            if do_sample:
+                                await generate_sample_video(self, dp, vf, vcfg)
+            await clean_target(t_dir)
+
         if metadata := self.user_dict.get('metadata') or config_dict['METADATA']:
             meta_path = up_path or dl_path
             self.newDir = f'{self.dir}10000'
@@ -359,35 +388,6 @@ class MirrorLeechListener:
 
         if not self.compress and not self.extract:
             up_path = dl_path
-
-        acfg = self.user_dict.get('audio_track', {})
-        scfg = self.user_dict.get('sub_track', {})
-        vcfg = self.user_dict.get('sample_video', {})
-        do_tracks = (acfg.get('mode', 'off') != 'off') or (scfg.get('mode', 'off') != 'off')
-        do_sample = vcfg.get('enabled', False)
-
-        if self.isLeech and (do_tracks or do_sample):
-            t_media = up_path or dl_path
-            t_dir = f"{self.dir}10001"
-            await makedirs(t_dir, exist_ok=True)
-            if await aiopath.isfile(t_media) and (await get_document_type(t_media))[0]:
-                b_d, f_n = ospath.split(t_media)
-                if do_tracks:
-                    await process_tracks(self, b_d, t_media, ospath.join(t_dir, f_n), acfg, scfg)
-                if do_sample:
-                    await generate_sample_video(self, b_d, t_media, vcfg)
-            elif await aiopath.isdir(t_media):
-                for dp, _, files in await sync_to_async(walk, t_media):
-                    for fn in list(files):
-                        if fn.startswith("SAMPLE_"):
-                            continue
-                        vf = ospath.join(dp, fn)
-                        if (await get_document_type(vf))[0]:
-                            if do_tracks:
-                                await process_tracks(self, dp, vf, ospath.join(t_dir, fn), acfg, scfg)
-                            if do_sample:
-                                await generate_sample_video(self, dp, vf, vcfg)
-            await clean_target(t_dir)
 
         up_dir, up_name = up_path.rsplit('/', 1)
         size = await get_path_size(up_dir)
