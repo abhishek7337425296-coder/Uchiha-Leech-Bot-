@@ -94,3 +94,127 @@ async def edit_attachment(listener, base_dir: str, media_file: str, outfile: str
     else:
         await clean_target(outfile)
         LOGGER.error('%s. Changing failed, Path %s', await listener.suproc.stderr.read().decode(), media_file)
+import json
+
+LANG_MAP = {
+    'tel': ['tel', 'te', 'telugu'],
+    'hin': ['hin', 'hi', 'hindi'],
+    'tam': ['tam', 'ta', 'tamil'],
+    'mal': ['mal', 'ml', 'malayalam'],
+    'eng': ['eng', 'en', 'english'],
+}
+
+async def probe_streams(media_file: str):
+    ffprobe_bin = bot_cache['pkgs'][2].replace('ffmpeg', 'ffprobe')
+    cmd = [ffprobe_bin, '-v', 'quiet', '-print_format', 'json', '-show_format', '-show_streams', media_file]
+    proc = await create_subprocess_exec(*cmd, stdout=PIPE, stderr=PIPE)
+    stdout, _ = await proc.communicate()
+    if proc.returncode != 0 or not stdout:
+        return {}, []
+    try:
+        data = json.loads(stdout.decode('utf-8', errors='ignore'))
+        return data.get('format', {}), data.get('streams', [])
+    except Exception:
+        return {}, []
+
+def _match_lang(tags: dict, selected_codes: list) -> bool:
+    if not tags:
+        return False
+    lang_val = str(tags.get('language', '')).strip().lower()
+    title_val = str(tags.get('title', '')).strip().lower()
+    for code in selected_codes:
+        aliases = LANG_MAP.get(code, [code])
+        if lang_val in aliases or any(a in title_val for a in aliases if len(a) > 2):
+            return True
+    return False
+
+async def process_tracks(listener, base_dir: str, media_file: str, outfile: str, audio_cfg: dict, sub_cfg: dict):
+    a_mode, a_langs = audio_cfg.get('mode', 'off'), audio_cfg.get('langs', [])
+    s_mode, s_langs = sub_cfg.get('mode', 'off'), sub_cfg.get('langs', [])
+    if a_mode == 'off' and s_mode == 'off':
+        return
+    _, streams = await probe_streams(media_file)
+    if not streams:
+        return
+    a_streams = [s for s in streams if s.get('codec_type') == 'audio']
+    s_streams = [s for s in streams if s.get('codec_type') == 'subtitle']
+    map_args, changed = ['-map', '0:v'], False
+
+    if a_mode == 'remove_all' and a_streams:
+        changed = True
+    elif a_mode == 'keep' and a_langs:
+        matched = [s['index'] for s in a_streams if _match_lang(s.get('tags', {}), a_langs)]
+        if matched and len(matched) < len(a_streams):
+            for idx in matched:
+                map_args.extend(['-map', f'0:{idx}'])
+            changed = True
+        else:
+            map_args.extend(['-map', '0:a?'])
+    else:
+        map_args.extend(['-map', '0:a?'])
+
+    if s_mode == 'remove_all' and s_streams:
+        changed = True
+    elif s_mode == 'keep' and s_langs:
+        matched = [s['index'] for s in s_streams if _match_lang(s.get('tags', {}), s_langs)]
+        if matched and len(matched) < len(s_streams):
+            for idx in matched:
+                map_args.extend(['-map', f'0:{idx}'])
+            changed = True
+        else:
+            map_args.extend(['-map', '0:s?'])
+    else:
+        map_args.extend(['-map', '0:s?'])
+
+    if not changed:
+        return
+    map_args.extend(['-map', '0:t?'])
+    cmd = [bot_cache['pkgs'][2], '-hide_banner', '-loglevel', 'error', '-i', media_file, *map_args, '-c', 'copy', outfile]
+    listener.suproc = await create_subprocess_exec(*cmd, stderr=PIPE)
+    if await listener.suproc.wait() == 0 and os_path.exists(outfile) and os_path.getsize(outfile) > 0:
+        await clean_target(media_file)
+        listener.seed = False
+        await move(outfile, base_dir)
+    else:
+        await clean_target(outfile)
+
+def _parse_sec(t_str: str) -> float:
+    t_str = t_str.strip()
+    if t_str.isdigit():
+        return float(t_str)
+    parts = [float(p) for p in t_str.split(':')]
+    if len(parts) == 3:
+        return parts[0] * 3600 + parts[1] * 60 + parts[2]
+    return parts[0] * 60 + parts[1] if len(parts) == 2 else float(parts[0])
+
+async def generate_sample_video(listener, base_dir: str, media_file: str, sample_cfg: dict):
+    if not sample_cfg.get('enabled', False):
+        return
+    fmt, _ = await probe_streams(media_file)
+    total_dur = float(fmt.get('duration', 0) or 0)
+    if total_dur <= 15:
+        return
+    dur = int(sample_cfg.get('duration', 60))
+    custom = str(sample_cfg.get('custom', '')).strip()
+    if custom:
+        if '-' in custom:
+            s_p, e_p = custom.split('-', 1)
+            start_sec = _parse_sec(s_p)
+            end_sec = _parse_sec(e_p)
+            if end_sec > start_sec:
+                dur = int(end_sec - start_sec)
+        else:
+            start_sec = _parse_sec(custom)
+        if start_sec >= total_dur - 5:
+            start_sec = max(0.0, total_dur * 0.25)
+    else:
+        safe_start, safe_end = total_dur * 0.20, total_dur * 0.85
+        safe_win = safe_end - safe_start
+        start_sec = max(0.0, (total_dur - dur) / 2.0) if safe_win <= dur else safe_start + (safe_win - dur) * 0.35
+    if start_sec + dur > total_dur:
+        dur = max(5, int(total_dur - start_sec - 1))
+    sample_out = os_path.join(base_dir, f"SAMPLE_{os_path.basename(media_file)}")
+    cmd = [bot_cache['pkgs'][2], '-hide_banner', '-loglevel', 'error', '-ss', f"{start_sec:.2f}", '-i', media_file, '-t', str(dur), '-map', '0:v', '-map', '0:a?', '-map', '0:s?', '-c', 'copy', '-avoid_negative_ts', 'make_zero', sample_out]
+    listener.suproc = await create_subprocess_exec(*cmd, stderr=PIPE)
+    if await listener.suproc.wait() != 0 or not os_path.exists(sample_out) or os_path.getsize(sample_out) == 0:
+        await clean_target(sample_out)

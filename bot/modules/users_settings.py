@@ -181,6 +181,17 @@ async def get_user_settings(from_user, key=None, edit_type=None, edit_mode=None)
         metadata = 'Not Exists' if (val:=user_dict.get('metadata', config_dict.get('METADATA', ''))) == '' else val
         buttons.ibutton(f"{'✅️' if metadata != 'Not Exists' else ''} Leech Metadata", f"userset {user_id} metadata")
 
+        acfg = user_dict.get('audio_track', {})
+        a_on = acfg.get('mode', 'off') != 'off' and (acfg.get('mode') == 'remove_all' or bool(acfg.get('langs')))
+        buttons.ibutton(f"{'✅️ ' if a_on else ''}Audio Track", f"userset {user_id} audio_menu")
+
+        scfg = user_dict.get('sub_track', {})
+        s_on = scfg.get('mode', 'off') != 'off' and (scfg.get('mode') == 'remove_all' or bool(scfg.get('langs')))
+        buttons.ibutton(f"{'✅️ ' if s_on else ''}Subtitle Track", f"userset {user_id} sub_menu")
+
+        vcfg = user_dict.get('sample_video', {})
+        buttons.ibutton(f"{'✅️ ' if vcfg.get('enabled') else ''}Sample Video", f"userset {user_id} sample_menu")
+
         text = BotTheme('LEECH', NAME=name, DL=f"{dailyll} / {dailytlle}",
                 LTYPE=ltype, THUMB=thumbmsg, SPLIT_SIZE=split_size,
                 EQUAL_SPLIT=equal_splits, MEDIA_GROUP=media_group,
@@ -191,6 +202,37 @@ async def get_user_settings(from_user, key=None, edit_type=None, edit_mode=None)
 
         buttons.ibutton("Back", f"userset {user_id} back", "footer")
         buttons.ibutton("Close", f"userset {user_id} close", "footer")
+        button = buttons.build_menu(2)
+    elif key in ['audio_menu', 'sub_menu']:
+        is_a = (key == 'audio_menu')
+        ckey = 'audio_track' if is_a else 'sub_track'
+        lbl_t = "Audio Track" if is_a else "Subtitle Track"
+        cfg = user_dict.get(ckey, {})
+        mode, langs = cfg.get('mode', 'off'), cfg.get('langs', [])
+        opts = [('Telugu', 'tel'), ('Hindi', 'hin'), ('Tamil', 'tam'), ('Malayalam', 'mal'), ('English', 'eng')]
+        for l_name, l_code in opts:
+            buttons.ibutton(f"{'✅️ ' if l_code in langs else ''}{l_name}", f"userset {user_id} {ckey}_lang {l_code}")
+        buttons.ibutton(f"{'✅️ ' if mode == 'remove_all' else ''}Remove All", f"userset {user_id} {ckey}_mode remove_all")
+        buttons.ibutton(f"{'✅️ ' if mode == 'keep' else ''}Remove (Except Selected)", f"userset {user_id} {ckey}_mode keep")
+        buttons.ibutton("Reset", f"userset {user_id} {ckey}_reset")
+        buttons.ibutton("Back", f"userset {user_id} back leech", "footer")
+        buttons.ibutton("Close", f"userset {user_id} close", "footer")
+        sel = [n for n, c in opts if c in langs]
+        st = "Remove All Tracks" if mode == 'remove_all' else (f"Keep Only: {', '.join(sel)}" if (mode == 'keep' and sel) else "Default (Keep All)")
+        text = f"㊂ <b><u>{lbl_t} Settings :</u></b>\n\n➲ <b>Mode :</b> <i>{st}</i>\n➲ <b>Selected :</b> <i>{', '.join(sel) if sel else 'None'}</i>"
+        button = buttons.build_menu(2)
+    elif key == 'sample_menu':
+        vcfg = user_dict.get('sample_video', {})
+        en, dur, cts = vcfg.get('enabled', False), int(vcfg.get('duration', 60)), vcfg.get('custom', '')
+        buttons.ibutton(f"Status: {'ON ✅️' if en else 'OFF ❌'}", f"userset {user_id} sample_toggle")
+        for sec, lbl in [(30, '30 Sec'), (60, '1 Min'), (120, '2 Mins'), (180, '3 Mins'), (240, '4 Mins'), (300, '5 Mins')]:
+            buttons.ibutton(f"{'✅️ ' if (dur == sec and not cts) else ''}{lbl}", f"userset {user_id} sample_dur {sec}")
+        buttons.ibutton(f"{'✅️ ' if cts else ''}Customize", f"userset {user_id} sample_custom")
+        buttons.ibutton("Reset", f"userset {user_id} sample_reset")
+        buttons.ibutton("Back", f"userset {user_id} back leech", "footer")
+        buttons.ibutton("Close", f"userset {user_id} close", "footer")
+        t_info = f"Custom ({escape(cts)})" if cts else f"Auto Middle ({dur}s, No Intro/Outro)"
+        text = f"㊂ <b><u>Sample Video Settings :</u></b>\n\n➲ <b>Status :</b> <i>{'ON' if en else 'OFF'}</i>\n➲ <b>Duration :</b> <i>{dur}s</i>\n➲ <b>Trim :</b> <i>{t_info}</i>"
         button = buttons.build_menu(2)
     elif key == "ddl_servers":
         ddl_serv, serv_list = 0, []
@@ -458,6 +500,18 @@ async def event_handler(client, query, pfunc, rfunc, photo=False, document=False
 
 
 @new_thread
+async def set_sample_custom(client, message, pre_event):
+    user_id = message.from_user.id
+    handler_dict[user_id] = False
+    val = message.text.strip()
+    await deleteMessage(message)
+    vcfg = dict(user_data.get(user_id, {}).get('sample_video', {}))
+    vcfg['enabled'], vcfg['custom'] = True, val
+    update_user_ldata(user_id, 'sample_video', vcfg)
+    await update_user_settings(pre_event, 'sample_menu')
+    if DATABASE_URL:
+        await DbManger().update_user_data(user_id)
+
 async def edit_user_settings(client, query):
     from_user = query.from_user
     user_id = from_user.id
@@ -648,6 +702,75 @@ async def edit_user_settings(client, query):
         if data[2] == 'duser_tds':
             update_user_ldata(user_id, 'td_mode', False)
         await update_user_settings(query, data[2][1:], 'mirror')
+        if DATABASE_URL:
+            await DbManger().update_user_data(user_id)
+    elif data[2] in ['audio_menu', 'sub_menu', 'sample_menu']:
+        handler_dict[user_id] = False
+        await query.answer()
+        await update_user_settings(query, data[2])
+    elif data[2] in ['audio_track_lang', 'sub_track_lang']:
+        await query.answer()
+        ckey = 'audio_track' if data[2] == 'audio_track_lang' else 'sub_track'
+        mkey = 'audio_menu' if ckey == 'audio_track' else 'sub_menu'
+        cfg = dict(user_data.get(user_id, {}).get(ckey, {}))
+        langs = list(cfg.get('langs', []))
+        langs.remove(data[3]) if data[3] in langs else langs.append(data[3])
+        cfg['langs'] = langs
+        if langs and cfg.get('mode', 'off') == 'off':
+            cfg['mode'] = 'keep'
+        elif not langs and cfg.get('mode') == 'keep':
+            cfg['mode'] = 'off'
+        update_user_ldata(user_id, ckey, cfg)
+        await update_user_settings(query, mkey)
+        if DATABASE_URL:
+            await DbManger().update_user_data(user_id)
+    elif data[2] in ['audio_track_mode', 'sub_track_mode']:
+        await query.answer()
+        ckey = 'audio_track' if data[2] == 'audio_track_mode' else 'sub_track'
+        mkey = 'audio_menu' if ckey == 'audio_track' else 'sub_menu'
+        cfg = dict(user_data.get(user_id, {}).get(ckey, {}))
+        cfg['mode'] = 'off' if cfg.get('mode') == data[3] else data[3]
+        update_user_ldata(user_id, ckey, cfg)
+        await update_user_settings(query, mkey)
+        if DATABASE_URL:
+            await DbManger().update_user_data(user_id)
+    elif data[2] in ['audio_track_reset', 'sub_track_reset']:
+        await query.answer("Reset!")
+        ckey = 'audio_track' if data[2] == 'audio_track_reset' else 'sub_track'
+        mkey = 'audio_menu' if ckey == 'audio_track' else 'sub_menu'
+        update_user_ldata(user_id, ckey, {})
+        await update_user_settings(query, mkey)
+        if DATABASE_URL:
+            await DbManger().update_user_data(user_id)
+    elif data[2] == 'sample_toggle':
+        await query.answer()
+        vcfg = dict(user_data.get(user_id, {}).get('sample_video', {}))
+        vcfg['enabled'] = not vcfg.get('enabled', False)
+        vcfg.setdefault('duration', 60)
+        update_user_ldata(user_id, 'sample_video', vcfg)
+        await update_user_settings(query, 'sample_menu')
+        if DATABASE_URL:
+            await DbManger().update_user_data(user_id)
+    elif data[2] == 'sample_dur':
+        await query.answer()
+        vcfg = dict(user_data.get(user_id, {}).get('sample_video', {}))
+        vcfg.update({'enabled': True, 'duration': int(data[3]), 'custom': ''})
+        update_user_ldata(user_id, 'sample_video', vcfg)
+        await update_user_settings(query, 'sample_menu')
+        if DATABASE_URL:
+            await DbManger().update_user_data(user_id)
+    elif data[2] == 'sample_custom':
+        handler_dict[user_id] = False
+        await query.answer()
+        buttons = ButtonMaker()
+        buttons.ibutton("Back", f"userset {user_id} sample_menu", "footer")
+        buttons.ibutton("Close", f"userset {user_id} close", "footer")
+        await editMessage(message, "<b>Send Custom Sample Start Time or Range:</b>\n\n• <b>Start Time:</b> <code>00:15:30</code> or <code>15:30</code>\n• <b>Exact Range:</b> <code>00:15:30 - 00:17:00</code>\n• <i>Timeout: 60s</i>", buttons.build_menu(2))
+        await event_handler(client, query, partial(set_sample_custom, pre_event=query), partial(update_user_settings, query, 'sample_menu'))
+    elif data[2] == 'sample_reset':
+        await query.answer("Sample Reset!")
+        update_user_ldata(user_id, 'sample_video', {})
+        await update_user_settings(query, 'sample_menu')
         if DATABASE_URL:
             await DbManger().update_user_data(user_id)
     elif data[2] == 'back':
