@@ -49,6 +49,8 @@ async def edit_metadata(listener, base_dir: str, media_file: str, outfile: str, 
         listener.seed = False
         await move(outfile, base_dir)
     else:
+        err = (await listener.suproc.stderr.read()).decode(errors='ignore')
+        LOGGER.error(f"process_tracks ffmpeg failed: {err}")
         await clean_target(outfile)
         LOGGER.error('%s. Changing metadata failed, Path %s', await listener.suproc.stderr.read().decode(), media_file)
 
@@ -92,6 +94,8 @@ async def edit_attachment(listener, base_dir: str, media_file: str, outfile: str
         listener.seed = False
         await move(outfile, base_dir)
     else:
+        err = (await listener.suproc.stderr.read()).decode(errors='ignore')
+        LOGGER.error(f"process_tracks ffmpeg failed: {err}")
         await clean_target(outfile)
         LOGGER.error('%s. Changing failed, Path %s', await listener.suproc.stderr.read().decode(), media_file)
 import json
@@ -135,6 +139,7 @@ async def process_tracks(listener, base_dir: str, media_file: str, outfile: str,
     if a_mode == 'off' and s_mode == 'off':
         return
     _, streams = await probe_streams(media_file)
+    LOGGER.info(f"process_tracks: pkgs={bot_cache.get('pkgs')} streams={len(streams)} a_cfg={audio_cfg} s_cfg={sub_cfg}")
     if not streams:
         return
     a_streams = [s for s in streams if s.get('codec_type') == 'audio']
@@ -168,6 +173,7 @@ async def process_tracks(listener, base_dir: str, media_file: str, outfile: str,
         map_args.extend(['-map', '0:s?'])
 
     if not changed:
+        LOGGER.info(f"process_tracks: no change. a_streams={[s.get('tags') for s in a_streams]} s_streams={[s.get('tags') for s in s_streams]}")
         return
     map_args.extend(['-map', '0:t?'])
     cmd = [bot_cache['pkgs'][2], '-hide_banner', '-loglevel', 'error', '-i', media_file, *map_args, '-c', 'copy', outfile]
@@ -177,6 +183,8 @@ async def process_tracks(listener, base_dir: str, media_file: str, outfile: str,
         listener.seed = False
         await move(outfile, base_dir)
     else:
+        err = (await listener.suproc.stderr.read()).decode(errors='ignore')
+        LOGGER.error(f"process_tracks ffmpeg failed: {err}")
         await clean_target(outfile)
 
 def _parse_sec(t_str: str) -> float:
