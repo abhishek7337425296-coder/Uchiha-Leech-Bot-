@@ -35,7 +35,7 @@ async def sendMessage(message, text, buttons=None, photo=None, **kwargs):
                 return
             except Exception as e:
                 LOGGER.error(format_exc())
-        return await message.reply(text=text, disable_web_page_preview=True, disable_notification=True,
+        return await message.reply(text=text, link_preview_options=LinkPreviewOptions(is_disabled=True), disable_notification=True,
                                     reply_markup=buttons, reply_to_message_id=rply.id if (rply := message.reply_to_message) and not rply.text and not rply.caption else None,
                                     **kwargs)
     except FloodWait as f:
@@ -68,7 +68,7 @@ async def sendCustomMsg(chat_id, text, buttons=None, photo=None, debug=False):
                 return
             except Exception as e:
                 LOGGER.error(format_exc())
-        return await bot.send_message(chat_id=chat_id, text=text, disable_web_page_preview=True,
+        return await bot.send_message(chat_id=chat_id, text=text, link_preview_options=LinkPreviewOptions(is_disabled=True),
                                                   disable_notification=True, reply_markup=buttons)
     except FloodWait as f:
         LOGGER.warning(str(f))
@@ -123,7 +123,7 @@ async def sendMultiMessage(chat_ids, text, buttons=None, photo=None):
                     LOGGER.error(str(e))
                 continue
             LOGGER.info("DEBUG CP 2")
-            sent = await bot.send_message(chat_id=chat.id, text=text, disable_web_page_preview=True,
+            sent = await bot.send_message(chat_id=chat.id, text=text, link_preview_options=LinkPreviewOptions(is_disabled=True),
                                                disable_notification=True, reply_to_message_id=topic_id, reply_markup=buttons)
             msg_dict[f"{chat.id}:{topic_id}"] = sent
         except FloodWait as f:
@@ -142,7 +142,7 @@ async def editMessage(message, text, buttons=None, photo=None):
                 photo = rchoice(config_dict['IMAGES']) if photo == 'IMAGES' else photo
                 return await message.edit_media(InputMediaPhoto(photo, text), reply_markup=buttons)
             return await message.edit_caption(caption=text, reply_markup=buttons)
-        await message.edit(text=text, disable_web_page_preview=True, reply_markup=buttons)
+        await message.edit(text=text, link_preview_options=LinkPreviewOptions(is_disabled=True), reply_markup=buttons)
     except FloodWait as f:
         LOGGER.warning(str(f))
         await sleep(f.value * 1.2)
@@ -181,10 +181,10 @@ async def sendFile(message, file, caption=None, buttons=None):
 async def sendRss(text):
     try:
         if user:
-            return await user.send_message(chat_id=config_dict['RSS_CHAT'], text=text, disable_web_page_preview=True,
+            return await user.send_message(chat_id=config_dict['RSS_CHAT'], text=text, link_preview_options=LinkPreviewOptions(is_disabled=True),
                                            disable_notification=True)
         else:
-            return await bot.send_message(chat_id=config_dict['RSS_CHAT'], text=text, disable_web_page_preview=True,
+            return await bot.send_message(chat_id=config_dict['RSS_CHAT'], text=text, link_preview_options=LinkPreviewOptions(is_disabled=True),
                                           disable_notification=True)
     except FloodWait as f:
         LOGGER.warning(str(f))
