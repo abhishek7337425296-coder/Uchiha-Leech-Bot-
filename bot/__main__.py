@@ -1,3 +1,4 @@
+from asyncio import get_event_loop
 from time import time, monotonic
 from datetime import datetime
 from sys import executable
@@ -274,7 +275,7 @@ async def stop_signals():
         await bot.stop()
 
 
-bot_run = bot.loop.run_until_complete
+bot_run = get_event_loop().run_until_complete
 bot_run(main())
 bot_run(idle())
 bot_run(stop_signals())

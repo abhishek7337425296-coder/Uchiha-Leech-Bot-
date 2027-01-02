@@ -1,3 +1,4 @@
+from asyncio import get_event_loop
 import pyrogram.client
 from pyrogram.types import LinkPreviewOptions, ReplyParameters
 _orig_send_message = pyrogram.client.Client.send_message
@@ -902,6 +903,6 @@ else:
 log_info("Creating client from BOT_TOKEN")
 bot = wztgClient('bot', TELEGRAM_API, TELEGRAM_HASH, bot_token=BOT_TOKEN, workers=1000,
                parse_mode=enums.ParseMode.HTML).start()
-bot_loop = bot.loop
+bot_loop = get_event_loop()
 bot_name = bot.me.username
 scheduler = AsyncIOScheduler(timezone=str(get_localzone()), event_loop=bot_loop)
