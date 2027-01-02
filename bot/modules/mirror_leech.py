@@ -181,7 +181,12 @@ async def _mirror_leech(client, message, isQbit=False, isLeech=False, sameDir=No
         
     decrypter = None
     if not link and (reply_to := message.reply_to_message):
-        if reply_to.text:
+        r_text = reply_to.text or reply_to.caption or ""
+        for word in r_text.split():
+            if is_url(word) or is_magnet(word):
+                link = word.strip()
+                break
+        if not link and reply_to.text:
             link = reply_to.text.split('\n', 1)[0].strip()
     if link and is_telegram_link(link):
         try:
